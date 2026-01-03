@@ -36,7 +36,10 @@ The loss is derived from the **Kozachenko-Leonenko differential entropy estimato
 
 ### Goal: Maximize Entropy
 We want to maximize the entropy $H(p)$ of our feature distribution $p(x)$. For a continuous random variable:
-$$ H(p) = - \int p(x) \ln p(x) dx $$
+
+$$
+H(p) = - \int p(x) \ln p(x) dx
+$$
 
 ### The Density Estimation Trick
 Since we don't know the true distribution $p(x)$, we estimate it using our batch of $n$ samples $\{x_1, \dots, x_n\}$.
@@ -45,17 +48,26 @@ Kozachenko & Leonenko proposed that the local density around a point $x_i$ is in
 Let $\rho_i = \min_{j \neq i} \|x_i - x_j\|$ be the distance from $x_i$ to its closest neighbor.
 
 Assuming a uniform density within the hypersphere of radius $\rho_i$, the estimated density is:
-$$ \hat{p}(x_i) \propto \frac{1}{n \cdot \rho_i^d} $$
+
+$$
+\hat{p}(x_i) \propto \frac{1}{n \cdot \rho_i^d}
+$$
+
 where $d$ is the feature dimension.
 
 ### The Loss Function
 Substituting this density estimate back into the entropy formula (Monte Carlo approximation):
-$$ H(p) \approx \frac{1}{n} \sum_{i=1}^n \ln(\rho_i) + \text{Constants} $$
+
+$$
+H(p) \approx \frac{1}{n} \sum_{i=1}^n \ln(\rho_i) + \text{Constants}
+$$
 
 To **Maximize Entropy**, we simply need to **Maximize the average log-distance to the nearest neighbor**.
 In optimization terms (minimizing loss), this becomes:
 
-$$ \mathcal{L}_{KoLeo} = - \frac{1}{n} \sum_{i=1}^n \ln \left( \min_{j \neq i} \|x_i - x_j\| \right) $$
+$$
+\mathcal{L}_{KoLeo} = - \frac{1}{n} \sum_{i=1}^n \ln \left( \min_{j \neq i} \|x_i - x_j\| \right)
+$$
 
 **Intuition**: The `log` function has a strong gradient for small values. If two points are very close ($\rho_i \to 0$), $\ln(\rho_i) \to -\infty$, so $-\ln(\rho_i) \to \infty$. This creates a massive penalty for "clumping," forcing points apart explosively at first, then gently pushing them to fill gaps as they separate.
 
